@@ -1,13 +1,16 @@
 #!/bin/bash
 
-# Center new windows in the middle of the screen
-gsettings set org.gnome.mutter center-new-windows true
+# Only run GNOME settings if we're actually in GNOME
+if [[ "$XDG_CURRENT_DESKTOP" == *"GNOME"* ]]; then
+  # Center new windows in the middle of the screen
+  gsettings set org.gnome.mutter center-new-windows true
 
-# Set Cascadia Mono as the default monospace font
-gsettings set org.gnome.desktop.interface monospace-font-name 'CaskaydiaMono Nerd Font 10'
+  # Set Cascadia Mono as the default monospace font
+  gsettings set org.gnome.desktop.interface monospace-font-name 'CaskaydiaMono Nerd Font 10'
 
-# Reveal week numbers in the Gnome calendar
-gsettings set org.gnome.desktop.calendar show-weekdate true
+  # Reveal week numbers in the Gnome calendar
+  gsettings set org.gnome.desktop.calendar show-weekdate true
 
-# Turn off ambient sensors for setting screen brightness (they rarely work well!)
-gsettings set org.gnome.settings-daemon.plugins.power ambient-enabled false
+  # Turn off ambient sensors for setting screen brightness (they rarely work well!)
+  gsettings set org.gnome.settings-daemon.plugins.power ambient-enabled false
+fi

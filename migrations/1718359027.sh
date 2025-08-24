@@ -34,12 +34,41 @@ source $OMAKUB_PATH/install/desktop/set-framework-text-scaling.sh
 cp $OMAKUB_PATH/themes/tokyo-night/alacritty.toml ~/.config/alacritty/theme.toml
 cp $OMAKUB_PATH/configs/alacritty/fonts/CaskaydiaMono.toml ~/.config/alacritty/font.toml
 
-# Set new Gnome settings
-source $OMAKUB_PATH/install/desktop/set-gnome-settings.sh
+# Set desktop environment specific settings
+if [[ "$XDG_CURRENT_DESKTOP" == *"GNOME"* ]]; then
+  # Set new Gnome settings
+  source $OMAKUB_PATH/install/desktop/set-gnome-settings.sh
+
+  # Add new Gnome extensions
+  source $OMAKUB_PATH/install/desktop/set-gnome-extensions.sh
+
+  gum style \
+  	--foreground 212 --border-foreground 212 --border double \
+  	--align left --width 80 --margin "1 2" --padding "2 4" \
+  	"1. alacritty.toml config moved to .bak to include new font-size.toml" \
+  	"2. Alacritty theme/font has been reset. Use omakub app to set again." \
+  	"3. To use Pano, the new clipboard manager, enable in Gnome Extensions."
+
+  gum confirm "Ready to logout for all settings to take effect?" && gnome-session-quit --logout --no-prompt
+elif [[ -n "$KDE_FULL_SESSION" ]] || [[ "$XDG_CURRENT_DESKTOP" == *"KDE"* ]]; then
+  # Set new KDE settings
+  source $OMAKUB_PATH/install/desktop/set-kde-settings.sh
+
+  # KDE extensions (plasma widgets) are typically managed through System Settings
+  echo "KDE extensions should be configured through System Settings"
+
+  gum style \
+  	--foreground 212 --border-foreground 212 --border double \
+  	--align left --width 80 --margin "1 2" --padding "2 4" \
+  	"1. alacritty.toml config moved to .bak to include new font-size.toml" \
+  	"2. Alacritty theme/font has been reset. Use omakub app to set again." \
+  	"3. KDE Plasma widgets can be configured through System Settings."
+
+  gum confirm "Ready to logout for all KDE settings to take effect?" && qdbus org.kde.ksmserver /KSMServer logout 0 0 0
+fi
 
 # Install new apps
 source $OMAKUB_PATH/install/desktop/a-flatpak.sh
-source $OMAKUB_PATH/install/desktop/app-gnome-sushi.sh
 source $OMAKUB_PATH/install/desktop/app-localsend.sh
 source $OMAKUB_PATH/install/desktop/app-obsidian.sh
 source $OMAKUB_PATH/install/terminal/app-fastfetch.sh
@@ -59,15 +88,4 @@ source $OMAKUB_PATH/applications/Docker.sh
 # Set new app grid
 source $OMAKUB_PATH/install/desktop/set-app-grid.sh
 
-# Add new Gnome extensions
-source $OMAKUB_PATH/install/desktop/set-gnome-extensions.sh
-
-gum style \
-	--foreground 212 --border-foreground 212 --border double \
-	--align left --width 80 --margin "1 2" --padding "2 4" \
-	"1. alacritty.toml config moved to .bak to include new font-size.toml" \
-	"2. Alacritty theme/font has been reset. Use omakub app to set again." \
-	"3. To use Pano, the new clipboard manager, enable in Gnome Extensions."
-
-gum confirm "Set your application dock to default with new apps?" && source $OMAKUB_PATH/install/desktop/set-dock.sh
-gum confirm "Ready to logout for all settings to take effect?" && gnome-session-quit --logout --no-prompt
+gum confirm "Set your application dock/panel to default with new apps?" && source $OMAKUB_PATH/install/desktop/set-dock.sh

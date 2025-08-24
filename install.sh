@@ -15,7 +15,7 @@ source ~/.local/share/omakub/install/terminal/required/app-gum.sh >/dev/null
 source ~/.local/share/omakub/install/first-run-choices.sh
 source ~/.local/share/omakub/install/identification.sh
 
-# Desktop software and tweaks will only be installed if we're running Gnome
+# Desktop software and tweaks will only be installed if we're running Gnome or KDE
 if [[ "$XDG_CURRENT_DESKTOP" == *"GNOME"* ]]; then
   # Ensure computer doesn't go to sleep or lock while installing
   gsettings set org.gnome.desktop.screensaver lock-enabled false
@@ -32,6 +32,14 @@ if [[ "$XDG_CURRENT_DESKTOP" == *"GNOME"* ]]; then
   # Revert to normal idle and lock settings
   gsettings set org.gnome.desktop.screensaver lock-enabled true
   gsettings set org.gnome.desktop.session idle-delay 300
+elif [[ -n "$KDE_FULL_SESSION" ]] || [[ "$XDG_CURRENT_DESKTOP" == *"KDE"* ]]; then
+  echo "Installing terminal and KDE desktop tools..."
+
+  # Install terminal tools
+  source ~/.local/share/omakub/install/terminal.sh
+
+  # Install KDE desktop tools and tweaks
+  source ~/.local/share/omakub/install/desktop.sh
 else
   echo "Only installing terminal tools..."
   source ~/.local/share/omakub/install/terminal.sh

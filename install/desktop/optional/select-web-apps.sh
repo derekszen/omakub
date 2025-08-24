@@ -11,19 +11,31 @@ if [[ -n "$apps" ]]; then
     case $app in
     "Chat GPT")
       web2app 'Chat GPT' https://chatgpt.com/ https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/chatgpt.png
-      app2folder 'Chat GPT.desktop' WebApps
+      # Only add to folder if in GNOME
+      if [[ "$XDG_CURRENT_DESKTOP" == *"GNOME"* ]]; then
+        app2folder 'Chat GPT.desktop' WebApps
+      fi
       ;;
     "Google Photos")
       web2app 'Google Photos' https://photos.google.com/ https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/google-photos.png
-      app2folder 'Google Photos.desktop' WebApps
+      # Only add to folder if in GNOME
+      if [[ "$XDG_CURRENT_DESKTOP" == *"GNOME"* ]]; then
+        app2folder 'Google Photos.desktop' WebApps
+      fi
       ;;
     "Google Contacts")
       web2app 'Google Contacts' https://contacts.google.com/ https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/google-contacts.png
-      app2folder 'Google Contacts.desktop' WebApps
+      # Only add to folder if in GNOME
+      if [[ "$XDG_CURRENT_DESKTOP" == *"GNOME"* ]]; then
+        app2folder 'Google Contacts.desktop' WebApps
+      fi
       ;;
     "Tailscale")
       web2app 'Tailscale' https://login.tailscale.com/admin/ https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/tailscale-light.png
-      app2folder 'Tailscale.desktop' WebApps
+      # Only add to folder if in GNOME
+      if [[ "$XDG_CURRENT_DESKTOP" == *"GNOME"* ]]; then
+        app2folder 'Tailscale.desktop' WebApps
+      fi
       ;;
     esac
   done

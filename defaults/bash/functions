@@ -43,6 +43,15 @@ web2app() {
     return 1
   fi
 
+  # Determine categories based on desktop environment
+  if [[ "$XDG_CURRENT_DESKTOP" == *"GNOME"* ]]; then
+    CATEGORIES="GTK;"
+  elif [[ -n "$KDE_FULL_SESSION" ]] || [[ "$XDG_CURRENT_DESKTOP" == *"KDE"* ]]; then
+    CATEGORIES="Qt;"
+  else
+    CATEGORIES="GTK;"
+  fi
+
   cat > "$DESKTOP_FILE" <<EOF
 [Desktop Entry]
 Version=1.0
@@ -52,7 +61,7 @@ Exec=google-chrome --app="$APP_URL" --name="$APP_NAME" --class="$APP_NAME" --win
 Terminal=false
 Type=Application
 Icon=$ICON_PATH
-Categories=GTK;
+Categories=$CATEGORIES
 MimeType=text/html;text/xml;application/xhtml_xml;
 StartupNotify=true
 EOF
@@ -79,54 +88,78 @@ web2app-remove() {
 # Don't use full path for the .desktop file.
 app2folder() {
   if [ "$#" -ne 2 ]; then
-    local FOLDERS=$(gsettings get org.gnome.desktop.app-folders folder-children | tr -d "[],'")
-    echo "Usage: app2folder <desktop_file.desktop> <folder_name>"
-    echo "Folders: $FOLDERS"
+    if [[ "$XDG_CURRENT_DESKTOP" == *"GNOME"* ]]; then
+      local FOLDERS=$(gsettings get org.gnome.desktop.app-folders folder-children | tr -d "[],'")
+      echo "Usage: app2folder <desktop_file.desktop> <folder_name>"
+      echo "Folders: $FOLDERS"
+    elif [[ -n "$KDE_FULL_SESSION" ]] || [[ "$XDG_CURRENT_DESKTOP" == *"KDE"* ]]; then
+      echo "Usage: app2folder <desktop_file.desktop> <folder_name>"
+      echo "KDE app folders are managed through System Settings"
+    fi
     return 1
   fi
 
   local DESKTOP_FILE="$1"
   local FOLDER="$2"
-  local SCHEMA="org.gnome.desktop.app-folders.folder:/org/gnome/desktop/app-folders/folders/$FOLDER/"
-  local CURRENT_APPS=$(gsettings get "$SCHEMA" apps)
+  
+  # Handle GNOME app folders
+  if [[ "$XDG_CURRENT_DESKTOP" == *"GNOME"* ]]; then
+    local SCHEMA="org.gnome.desktop.app-folders.folder:/org/gnome/desktop/app-folders/folders/$FOLDER/"
+    local CURRENT_APPS=$(gsettings get "$SCHEMA" apps)
 
-  if [[ "$CURRENT_APPS" != *"$DESKTOP_FILE"* ]]; then
-    local TRIMMED=$(echo "$CURRENT_APPS" | sed "s/^\[//;s/\]$//")
-    gsettings set "$SCHEMA" apps "[$TRIMMED, '$DESKTOP_FILE']"
+    if [[ "$CURRENT_APPS" != *"$DESKTOP_FILE"* ]]; then
+      local TRIMMED=$(echo "$CURRENT_APPS" | sed "s/^\[//;s/\]$//")
+      gsettings set "$SCHEMA" apps "[$TRIMMED, '$DESKTOP_FILE']"
+    fi
+  # Handle KDE app folders (typically managed through GUI)
+  elif [[ -n "$KDE_FULL_SESSION" ]] || [[ "$XDG_CURRENT_DESKTOP" == *"KDE"* ]]; then
+    echo "KDE app folders should be configured through System Settings"
   fi
 }
 
 # Remove desktop app from folder
 app2folder-remove() {
   if [ "$#" -ne 2 ]; then
-    local FOLDERS=$(gsettings get org.gnome.desktop.app-folders folder-children | tr -d "[],'")
-    echo "Usage: app2folder-remove <desktop_file.desktop> <folder_name>"
-    echo "Folders: $FOLDERS"
+    if [[ "$XDG_CURRENT_DESKTOP" == *"GNOME"* ]]; then
+      local FOLDERS=$(gsettings get org.gnome.desktop.app-folders folder-children | tr -d "[],'")
+      echo "Usage: app2folder-remove <desktop_file.desktop> <folder_name>"
+      echo "Folders: $FOLDERS"
+    elif [[ -n "$KDE_FULL_SESSION" ]] || [[ "$XDG_CURRENT_DESKTOP" == *"KDE"* ]]; then
+      echo "Usage: app2folder-remove <desktop_file.desktop> <folder_name>"
+      echo "KDE app folders are managed through System Settings"
+    fi
     return 1
   fi
 
   local DESKTOP_FILE="$1"
   local FOLDER="$2"
-  local SCHEMA="org.gnome.desktop.app-folders.folder:/org/gnome/desktop/app-folders/folders/$FOLDER/"
-  local CURRENT_APPS=$(gsettings get "$SCHEMA" apps)
+  
+  # Handle GNOME app folders
+  if [[ "$XDG_CURRENT_DESKTOP" == *"GNOME"* ]]; then
+    local SCHEMA="org.gnome.desktop.app-folders.folder:/org/gnome/desktop/app-folders/folders/$FOLDER/"
+    local CURRENT_APPS=$(gsettings get "$SCHEMA" apps)
 
-  if [[ "$CURRENT_APPS" == *"$DESKTOP_FILE"* ]]; then
-    local RAW_LIST=$(echo "$CURRENT_APPS" | tr -d "[]'")
-    IFS=',' read -ra APPS_ARRAY <<< "$RAW_LIST"
+    if [[ "$CURRENT_APPS" == *"$DESKTOP_FILE"* ]]; then
+      local RAW_LIST=$(echo "$CURRENT_APPS" | tr -d "[]'")
+      IFS=',' read -ra APPS_ARRAY <<< "$RAW_LIST"
 
-    # Filter out the app to be removed
-    local NEW_APPS=()
-    for app in "${APPS_ARRAY[@]}"; do
-      app=$(echo "$app" | xargs) # trim spaces
-      if [[ "$app" != "$DESKTOP_FILE" && -n "$app" ]]; then
-        NEW_APPS+=("'$app'")
-      fi
-    done
+      # Filter out the app to be removed
+      local NEW_APPS=()
+      for app in "${APPS_ARRAY[@]}"; do
+        app=$(echo "$app" | xargs) # trim spaces
+        if [[ "$app" != "$DESKTOP_FILE" && -n "$app" ]]; then
+          NEW_APPS+=("'$app'")
+        fi
+      done
 
-    # Join list again
-    local NEW_LIST=$(IFS=, ; echo "${NEW_APPS[*]}")
+      # Join list again
+      local NEW_LIST=$(IFS=, ; echo "${NEW_APPS[*]}")
 
-    gsettings set "$SCHEMA" apps "[$NEW_LIST]"
+      gsettings set "$SCHEMA" apps "[$NEW_LIST]"
+    fi
+  # Handle KDE app folders (typically managed through GUI)
+  elif [[ -n "$KDE_FULL_SESSION" ]] || [[ "$XDG_CURRENT_DESKTOP" == *"KDE"* ]]; then
+    echo "KDE app folders should be configured through System Settings"
   fi
 }
 

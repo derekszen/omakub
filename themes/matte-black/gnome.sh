@@ -2,4 +2,10 @@
 
 OMAKUB_THEME_COLOR="orange"
 OMAKUB_THEME_BACKGROUND="matte-black/background.jpg"
-source $OMAKUB_PATH/themes/set-gnome-theme.sh
+
+# Set theme based on desktop environment
+if [[ "$XDG_CURRENT_DESKTOP" == *"GNOME"* ]]; then
+  source $OMAKUB_PATH/themes/set-gnome-theme.sh
+elif [[ -n "$KDE_FULL_SESSION" ]] || [[ "$XDG_CURRENT_DESKTOP" == *"KDE"* ]]; then
+  source $OMAKUB_PATH/themes/set-kde-theme.sh
+fi

@@ -16,7 +16,13 @@ if [ -n "$THEME" ] && [ "$THEME" != "<<-back" ]; then
     sed -i "s/color_theme = \".*\"/color_theme = \"Default\"/g" ~/.config/btop/btop.conf
   fi
 
-  source $OMAKUB_PATH/themes/$THEME/gnome.sh
+  # Set theme based on desktop environment
+  if [[ "$XDG_CURRENT_DESKTOP" == *"GNOME"* ]]; then
+    source $OMAKUB_PATH/themes/$THEME/gnome.sh
+  elif [[ -n "$KDE_FULL_SESSION" ]] || [[ "$XDG_CURRENT_DESKTOP" == *"KDE"* ]]; then
+    source $OMAKUB_PATH/themes/$THEME/gnome.sh  # This file now handles both GNOME and KDE
+  fi
+  
   source $OMAKUB_PATH/themes/$THEME/tophat.sh
   source $OMAKUB_PATH/themes/$THEME/vscode.sh
 
